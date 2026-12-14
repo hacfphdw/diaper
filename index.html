@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>diaper — Ammora Launchpad on GIWA Sepolia</title>
+<meta name="description" content="diaper — every newborn token deserves its first diaper. Launch and trade bonding-curve tokens on GIWA Sepolia testnet, built with the Ammora SDK." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.5rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f8; --border:#dde3f0;
+    --text:#131a2c; --muted:#5b657d; --accent:#6d4aff; --accent2:#0dbfa5;
+    --accent-ink:#ffffff; --good:#0a9d7c; --warn:#b7791f; --bad:#d6455b;
+    --shadow:0 10px 30px rgba(19,26,44,.08);
+    --grad:linear-gradient(92deg,#6d4aff,#0dbfa5);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0d15; --panel:#121725; --panel2:#171e30; --border:#232c44;
+      --text:#edf0f9; --muted:#95a1ba; --accent:#8266ff; --accent2:#2dd4bf;
+      --good:#2dd4a8; --warn:#e3b341; --bad:#fb7185;
+      --shadow:0 14px 36px rgba(0,0,0,.38);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* header */
+  header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topbar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;color:var(--text);text-decoration:none}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;flex:none}
+  .brand small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  nav.main{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
+  nav.main button{background:none;border:0;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;padding:8px 14px;border-radius:999px;cursor:pointer}
+  nav.main button:hover{color:var(--text)}
+  nav.main button[aria-current="page"]{background:var(--panel2);color:var(--text)}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .netpill{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:7px 12px;border-radius:999px}
+  .netpill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-weight:700;font-size:.92rem;padding:10px 18px;border-radius:12px;cursor:pointer;text-decoration:none;transition:transform .12s ease,border-color .12s ease}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--grad);border-color:transparent;color:#fff}
+  .btn.primary:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .btn.small{padding:7px 13px;font-size:.85rem;border-radius:10px}
+  /* disclaimer */
+  .disclaimer{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--warn) 10%,var(--bg));color:var(--text);font-size:.82rem}
+  .disclaimer .wrap{padding-top:8px;padding-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .disclaimer b{color:var(--warn)}
+  /* hero */
+  .hero{padding:44px 0 10px}
+  .hero h1{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:760px}
+  .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;line-height:1.6;max-width:680px;margin:0 0 22px}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+  .stat .k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .stat .v{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+  .stat .s{font-size:.8rem;color:var(--muted);margin-top:3px}
+  /* sections */
+  section.view{padding:26px 0 54px}
+  .sec-head{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .sec-head h2{font-size:1.5rem;letter-spacing:-.02em;margin:0}
+  .sec-head p{color:var(--muted);margin:4px 0 0;font-size:.92rem}
+  .toolbar{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar input[type="search"],.toolbar select{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:11px;padding:9px 13px;font:inherit;font-size:.9rem}
+  .toolbar input[type="search"]{min-width:210px}
+  .live-note{font-size:.8rem;color:var(--muted)}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+  .card:hover{border-color:var(--accent)}
+  .card-top{display:flex;gap:12px;align-items:center;min-width:0}
+  .avatar{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.02em}
+  .card-name{min-width:0}
+  .card-name .n{font-weight:800;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-name .s{color:var(--muted);font-size:.82rem;font-weight:600}
+  .badge{margin-left:auto;flex:none;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .badge.trading{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent)}
+  .badge.ready{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+  .badge.migrated{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:.85rem}
+  .kv .k{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .kv .v{font-weight:700;margin-top:2px;word-break:break-all}
+  .progress{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--grad);border-radius:99px;min-width:2px}
+  .progress-label{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);font-weight:600}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:11px}
+  .card-foot .trade{color:var(--accent);font-weight:800}
+  .empty,.loading{background:var(--panel);border:1px dashed var(--border);border-radius:18px;padding:38px 22px;text-align:center;color:var(--muted)}
+  .spinner{width:30px;height:30px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);margin:0 auto 14px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+  /* detail */
+  .back{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:8px 0}
+  .detail-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 14px;font-size:1.05rem}
+  .detail-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .detail-head .avatar{width:58px;height:58px;font-size:1.15rem;border-radius:16px}
+  .detail-head h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border);font-size:.9rem;flex-wrap:wrap}
+  .row .k{color:var(--muted);font-weight:600}
+  .row .v{font-weight:700;text-align:right;word-break:break-all}
+  .row .v a{text-decoration:none}
+  .row .v a:hover{text-decoration:underline}
+  /* trade */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel2);border-radius:12px;padding:5px;margin-bottom:16px}
+  .tabs button{border:0;background:none;font:inherit;font-weight:800;padding:10px;border-radius:9px;cursor:pointer;color:var(--muted)}
+  .tabs button[aria-selected="true"]{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+  .tabs button.buy[aria-selected="true"]{color:var(--good)}
+  .tabs button.sell[aria-selected="true"]{color:var(--bad)}
+  label.f{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:0 0 7px}
+  .amount{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:6px 8px 6px 16px}
+  .amount input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;font-size:1.15rem;font-weight:700;outline:none;padding:8px 0}
+  .amount .unit{font-weight:800;color:var(--muted);font-size:.88rem;padding-right:6px}
+  .quick{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+  .quick button{border:1px solid var(--border);background:var(--panel);color:var(--muted);font:inherit;font-size:.8rem;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+  .quick button:hover{color:var(--text);border-color:var(--accent)}
+  .quote-box{background:var(--panel2);border-radius:13px;padding:14px 16px;margin:14px 0;font-size:.88rem}
+  .quote-box .row{border:0;padding:4px 0}
+  .slip{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:14px;flex-wrap:wrap}
+  .slip input{width:72px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 10px;font:inherit;font-weight:700}
+  .btn.big{width:100%;padding:15px;font-size:1rem;border-radius:14px}
+  .status-line{font-size:.86rem;margin-top:12px;line-height:1.55;color:var(--muted);word-break:break-word}
+  .status-line.err{color:var(--bad)}
+  .status-line.ok{color:var(--good)}
+  /* create */
+  .create-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+  .field{margin-bottom:16px}
+  .field input[type="text"],.field input[type="url"]{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:13px 15px;font:inherit;font-weight:600}
+  .field .hint{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.5}
+  .preview-card{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  .step{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .step .num{width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{margin:0 0 8px;font-size:1rem}
+  .step p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+  footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:.85rem;line-height:1.7}
+  footer .cols{display:flex;gap:28px;flex-wrap:wrap;justify-content:space-between}
+  .hidden{display:none!important}
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .detail-grid,.create-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr}
+    .toolbar{margin-left:0;width:100%}
+    .toolbar input[type="search"]{flex:1;min-width:0}
+    nav.main{order:3;width:100%;margin-left:0}
+    .hero{padding-top:30px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="#" id="brandHome" aria-label="diaper home">
+      <span class="mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 2.5c2.8 2.1 4.6 5.6 4.6 9.7l2.9 3.3-3.6-.6c-.7 1.7-1.9 3.2-3.9 4.6-2-1.4-3.2-2.9-3.9-4.6l-3.6.6 2.9-3.3C7.4 8.1 9.2 4.6 12 2.5Z" fill="#fff"/><circle cx="12" cy="10" r="2.1" fill="#6d4aff"/></svg></span>
+      <span>diaper<small>Ammora launchpad on GIWA Sepolia</small></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <button type="button" data-nav="discover" aria-current="page">Discover</button>
+      <button type="button" data-nav="create">Create token</button>
+      <button type="button" data-nav="how">How it works</button>
+    </nav>
+    <div class="top-actions">
+      <span class="netpill"><span class="dot" aria-hidden="true"></span>GIWA Sepolia · 91342</span>
+      <button type="button" class="btn primary" id="connectBtn">Connect wallet</button>
+    </div>
+  </div>
+</header>
+<div class="disclaimer"><div class="wrap"><span><b>Testnet only.</b> GIWA Sepolia tokens have no real-world value. Never send mainnet funds here, and never share your private key or seed phrase — this page only asks your wallet to sign.</span></div></div>
+
+<main class="wrap">
+  <!-- DISCOVER -->
+  <div id="view-discover">
+    <div class="hero">
+      <h1>Every newborn token deserves its <span class="grad">first diaper.</span></h1>
+      <p class="lead">When a new life arrives, the first thing it gets is a diaper. diaper gives newborn tokens the same start: a bonding-curve launchpad built with the Ammora SDK on GIWA Sepolia. Every launch below is read live from the Ammora LaunchFactory — create a token in one transaction, trade it on its curve, and watch it grow up and graduate to a liquidity pool when it hits its target.</p>
+      <div class="hero-cta">
+        <button type="button" class="btn primary" data-goto="create">Launch a token</button>
+        <a class="btn" href="#launches">Explore live launches</a>
+        <a class="btn" href="https://faucet.giwa.io" target="_blank" rel="noopener">Get test ETH ↗</a>
+      </div>
+      <div class="stats" aria-label="Network statistics">
+        <div class="stat"><div class="k">Live launches shown</div><div class="v" id="statLaunches">—</div><div class="s">from LaunchFactory events</div></div>
+        <div class="stat"><div class="k">Launch policies</div><div class="v" id="statConfigs">—</div><div class="s">Configs registered on-chain</div></div>
+        <div class="stat"><div class="k">Chain block</div><div class="v mono" id="statBlock">—</div><div class="s">GIWA Sepolia, ~1s blocks</div></div>
+        <div class="stat"><div class="k">Default policy</div><div class="v">Config #10</div><div class="s">2B supply · 0 creation fee</div></div>
+      </div>
+    </div>
+
+    <section class="view" id="launches">
+      <div class="sec-head">
+        <div><h2>Live launches</h2><p id="feedNote">Reading the Ammora LaunchFactory on GIWA Sepolia…</p></div>
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search name, symbol, address…" aria-label="Search launches" />
+          <select id="sort" aria-label="Sort launches">
+            <option value="new">Newest first</option>
+            <option value="progress">Closest to graduation</option>
+            <option value="reserve">Most WETH in curve</option>
+          </select>
+          <button type="button" class="btn small" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+      <div id="feed"><div class="loading"><div class="spinner" aria-hidden="true"></div>Loading launches from GIWA Sepolia…</div></div>
+    </section>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="view-detail" class="hidden">
+    <section class="view">
+      <button type="button" class="back" id="backBtn">← All launches</button>
+      <div id="detailBody"></div>
+    </section>
+  </div>
+
+  <!-- CREATE -->
+  <div id="view-create" class="hidden">
+    <section class="view">
+      <div class="sec-head"><div><h2>Create a token</h2><p>One transaction creates your token and its bonding curve under Ammora Config #10. Your wallet signs — no account, no backend.</p></div></div>
+      <div class="create-grid">
+        <div class="panel">
+          <div class="preview-card">
+            <div class="avatar" id="pvAvatar" style="background:linear-gradient(135deg,#6d4aff,#0dbfa5)">?</div>
+            <div><div style="font-weight:800" id="pvName">Your token name</div><div style="color:var(--muted);font-size:.85rem;font-weight:600" id="pvSymbol">$SYMBOL · Config #10</div></div>
+            <span class="badge trading" style="margin-left:auto">New launch</span>
+          </div>
+          <form id="createForm">
+            <div class="field">
+              <label class="f" for="fName">Token name</label>
+              <input type="text" id="fName" maxlength="64" placeholder="e.g. Newborn Coin" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label class="f" for="fSymbol">Symbol</label>
+              <input type="text" id="fSymbol" maxlength="12" placeholder="e.g. BABY" autocomplete="off" required />
+              <div class="hint">1–12 letters or numbers. The symbol is fixed on-chain once launched.</div>
+            </div>
+            <div class="field">
+              <label class="f" for="fUri">Metadata URI <span style="font-weight:600">(optional)</span></label>
+              <input type="url" id="fUri" maxlength="2048" placeholder="https://… or ipfs://… (image / description JSON)" autocomplete="off" />
+              <div class="hint">Stored in the launch event so other apps can show your token's image and description. You can leave this empty.</div>
+            </div>
+            <button type="submit" class="btn primary big" id="createBtn">Connect wallet to launch</button>
+            <div class="status-line" id="createStatus" role="status"></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Launch policy — Config #10</h3>
+          <div class="rows" id="policyRows">
+            <div class="row"><span class="k">Total supply</span><span class="v">2,000,000,000</span></div>
+            <div class="row"><span class="k">Decimals</span><span class="v">9</span></div>
+            <div class="row"><span class="k">Quote asset</span><span class="v">WETH</span></div>
+            <div class="row"><span class="k">Creation fee</span><span class="v" id="policyFee">0 ETH</span></div>
+            <div class="row"><span class="k">Graduation target</span><span class="v">0.0005 WETH in curve</span></div>
+            <div class="row"><span class="k">Trade fee</span><span class="v">1.25% (creator share 80%)</span></div>
+            <div class="row"><span class="k">Registry</span><span class="v mono"><a href="https://sepolia-explorer.giwa.io/address/0x6d043014972b87406C4757a5f2d655A24e0b0aF9" target="_blank" rel="noopener">0x6d04…0aF9 ↗</a></span></div>
+          </div>
+          <p style="color:var(--muted);font-size:.86rem;line-height:1.65;margin:14px 0 0">A Config is the on-chain launch policy: supply, curve, fees and graduation rules. Config #10 is the shared test policy from the Ammora examples. When the curve collects the graduation target, anyone can migrate it into a permanent Ammora liquidity pool. You only pay GIWA Sepolia gas (free test ETH from the <a href="https://faucet.giwa.io" target="_blank" rel="noopener">faucet</a>).</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- HOW -->
+  <div id="view-how" class="hidden">
+    <section class="view">
+      <div class="sec-head"><div><h2>How it works</h2><p>Built with the Ammora SDK (@ammora-protocol/sdk 0.4.2) on the GIWA Sepolia auto-route V4 deployment.</p></div></div>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Launch</h3><p>Pick a name and symbol. One <span class="mono">createLaunch</span> transaction to the Ammora LaunchFactory deploys your token and its segmented bonding curve under Config #10.</p></div>
+        <div class="step"><div class="num">2</div><h3>Trade the curve</h3><p>Anyone can buy with WETH (this page wraps your test ETH automatically) or sell back to the curve. Quotes come from the curve contract itself — <span class="mono">quoteExactInput</span> — before you sign <span class="mono">swapExactInput</span>.</p></div>
+        <div class="step"><div class="num">3</div><h3>Graduate</h3><p>When the curve holds its WETH target it becomes ready to migrate. Migration creates a permanent Ammora liquidity pool and trading continues there.</p></div>
+      </div>
+      <div class="panel">
+        <h3>Contracts (GIWA Sepolia · chain 91342)</h3>
+        <div class="rows">
+          <div class="row"><span class="k">LaunchFactory (ALCSegmentedFactoryV4)</span><span class="v mono"><a href="https://sepolia-explorer.giwa.io/address/0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA" target="_blank" rel="noopener">0x35353a2D…b68fA ↗</a></span></div>
+          <div class="row"><span class="k">Config Registry (ALCSegmentedConfigRegistryV4)</span><span class="v mono"><a href="https://sepolia-explorer.giwa.io/address/0x6d043014972b87406C4757a5f2d655A24e0b0aF9" target="_blank" rel="noopener">0x6d043014…0aF9 ↗</a></span></div>
+          <div class="row"><span class="k">WETH (quote asset)</span><span class="v mono"><a href="https://sepolia-explorer.giwa.io/address/0x4200000000000000000000000000000000000006" target="_blank" rel="noopener">0x4200…0006 ↗</a></span></div>
+          <div class="row"><span class="k">Default launch policy</span><span class="v">Config #10</span></div>
+          <div class="row"><span class="k">RPC</span><span class="v mono">sepolia-rpc.giwa.io</span></div>
+          <div class="row"><span class="k">Ammora docs</span><span class="v"><a href="https://docs.ammora.org/guides/launchpad" target="_blank" rel="noopener">docs.ammora.org/guides/launchpad ↗</a></span></div>
+        </div>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.65;margin:14px 0 0">Reading launches needs no wallet: this page scans <span class="mono">LaunchCreated</span> events from the Factory and reads each curve directly. Writing always goes through your own wallet — approvals are exact-amount only, and the page never sees a private key. Ammora is beta testnet software; treat every token here as an experiment with no monetary value.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div><b style="color:var(--text)">diaper</b> — every newborn token deserves its first diaper. An independent launchpad built with the Ammora SDK for the Ammora Season 2 Builder mission.<br/>GIWA Sepolia testnet only. Tokens here have no real value and this is not financial advice.</div>
+    <div>
+      <a href="https://ammora.org/waitlist" target="_blank" rel="noopener">Ammora Season 2 ↗</a><br/>
+      <a href="https://docs.ammora.org/guides/launchpad" target="_blank" rel="noopener">Ammora SDK docs ↗</a><br/>
+      <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">GIWA Sepolia explorer ↗</a>
+    </div>
+  </div>
+</footer>
+<script>
+"use strict";
+/* diaper — Ammora launchpad on GIWA Sepolia (chain 91342).
+   Deployment addresses are the Ammora SDK 0.4.2 GIWA Sepolia auto-route V4
+   catalog values, verified on-chain: Factory.configRegistry() returns the
+   Registry below, and Config #10 is enabled there. Calldata follows the SDK
+   builders (buildCreateAmmoraV4Launch -> createLaunch, curve
+   quoteExactInput / swapExactInput). All signing is done by the visitor's
+   own injected wallet; reads go to the public GIWA RPC. */
+var CHAIN_ID = 91342, CHAIN_HEX = "0x164ce";
+var RPC_URL = "https://sepolia-rpc.giwa.io";
+var EXPLORER = "https://sepolia-explorer.giwa.io";
+var FACTORY = "0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA";
+var REGISTRY = "0x6d043014972b87406C4757a5f2d655A24e0b0aF9";
+var WETH = "0x4200000000000000000000000000000000000006";
+var DEFAULT_CONFIG_ID = 10n;
+
+/* ---------- keccak-256 (for function selectors / event topics) ---------- */
+var KECCAK_RC = [0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
+var KECCAK_ROT = [[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
+var MASK64 = (1n << 64n) - 1n;
+function rol64(x, n){ n = BigInt(n); return n === 0n ? x : (((x << n) | (x >> (64n - n))) & MASK64); }
+function keccakF(s){
+  for (var r = 0; r < 24; r++){
+    var c = [], d = [], b = new Array(25), x, y;
+    for (x = 0; x < 5; x++) c[x] = s[x] ^ s[x+5] ^ s[x+10] ^ s[x+15] ^ s[x+20];
+    for (x = 0; x < 5; x++) d[x] = c[(x+4)%5] ^ rol64(c[(x+1)%5], 1);
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) s[x+5*y] ^= d[x];
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) b[y + 5*((2*x + 3*y) % 5)] = rol64(s[x+5*y], KECCAK_ROT[x][y]);
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) s[x+5*y] = (b[x+5*y] ^ ((~b[(x+1)%5+5*y]) & b[(x+2)%5+5*y])) & MASK64;
+    s[0] ^= KECCAK_RC[r];
+  }
+}
+function keccak256Hex(text){
+  var bytes = new TextEncoder().encode(text), rate = 136, s = new Array(25).fill(0n), i, off;
+  var padded = Array.from(bytes); padded.push(0x01);
+  while (padded.length % rate !== rate - 1) padded.push(0);
+  padded.push(0x80);
+  for (off = 0; off < padded.length; off += rate){
+    for (i = 0; i < rate / 8; i++){
+      var lane = 0n;
+      for (var j = 7; j >= 0; j--) lane = (lane << 8n) | BigInt(padded[off + i*8 + j]);
+      s[i] ^= lane;
+    }
+    keccakF(s);
+  }
+  var out = "";
+  for (i = 0; i < 4; i++) for (var k = 0; k < 8; k++) out += Number((s[i] >> BigInt(8*k)) & 0xffn).toString(16).padStart(2, "0");
+  return out;
+}
+function selector(sig){ return "0x" + keccak256Hex(sig).slice(0, 8); }
+var TOPIC_LAUNCH_CREATED = "0x" + keccak256Hex("LaunchCreated(address,address,address,uint256,bytes32,uint16,string)");
+
+/* ---------- minimal ABI helpers ---------- */
+function word(n){ return BigInt(n).toString(16).padStart(64, "0"); }
+function addrWord(a){ return "000000000000000000000000" + a.toLowerCase().replace(/^0x/, ""); }
+function encString(str){
+  var bytes = new TextEncoder().encode(str), hex = "";
+  bytes.forEach(function(b){ hex += b.toString(16).padStart(2, "0"); });
+  var pad = (32 - (bytes.length % 32)) % 32;
+  return word(bytes.length) + hex + "00".repeat(pad);
+}
+function wordsOf(hex){
+  var h = (hex || "0x").slice(2), out = [];
+  for (var i = 0; i + 64 <= h.length; i += 64) out.push(h.slice(i, i + 64));
+  return out;
+}
+function wordBig(w){ return w ? BigInt("0x" + w) : 0n; }
+function wordAddr(w){ return w ? "0x" + w.slice(24) : "0x0000000000000000000000000000000000000000"; }
+function decString(hex){
+  try {
+    var ws = wordsOf(hex); if (!ws.length) return "";
+    var off = Number(wordBig(ws[0])) / 32, len = Number(wordBig(ws[off]));
+    var raw = (hex || "").slice(2 + (off + 1) * 64, 2 + (off + 1) * 64 + len * 2);
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = parseInt(raw.substr(i * 2, 2), 16);
+    return new TextDecoder().decode(bytes);
+  } catch (e) { return ""; }
+}
+function parseUnits(str, decimals){
+  str = String(str).trim();
+  if (!/^\d*(\.\d*)?$/.test(str) || str === "" || str === ".") return null;
+  var parts = str.split("."), whole = parts[0] || "0", frac = (parts[1] || "").slice(0, decimals).padEnd(decimals, "0");
+  return BigInt(whole) * (10n ** BigInt(decimals)) + BigInt(frac || "0");
+}
+function formatUnits(v, decimals, maxFrac){
+  v = BigInt(v); var base = 10n ** BigInt(decimals);
+  var whole = (v / base).toString(), frac = (v % base).toString().padStart(decimals, "0");
+  if (maxFrac !== undefined) frac = frac.slice(0, maxFrac);
+  frac = frac.replace(/0+$/, "");
+  whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return frac ? whole + "." + frac : whole;
+}
+function fmtWeth(v){ return formatUnits(v, 18, 6); }
+function shortAddr(a){ return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function agoBlocks(block, latest){
+  var d = Math.max(0, latest - block);
+  if (d < 60) return d + "s ago";
+  if (d < 3600) return Math.floor(d / 60) + "m ago";
+  if (d < 86400) return Math.floor(d / 3600) + "h ago";
+  return Math.floor(d / 86400) + "d ago";
+}
+
+/* ---------- JSON-RPC (batched) ---------- */
+var rpcId = 0;
+function rpcBatch(calls){
+  var payload = calls.map(function(c){ return { jsonrpc: "2.0", id: ++rpcId, method: c[0], params: c[1] }; });
+  return fetch(RPC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    .then(function(r){ if (!r.ok) throw new Error("RPC HTTP " + r.status); return r.json(); })
+    .then(function(list){
+      var byId = {};
+      (Array.isArray(list) ? list : [list]).forEach(function(r){ byId[r.id] = r; });
+      return payload.map(function(p){
+        var r = byId[p.id];
+        if (!r) return { error: "no response" };
+        if (r.error) return { error: (r.error && r.error.message) || "RPC error" };
+        return { result: r.result };
+      });
+    });
+}
+function rpc(method, params){ return rpcBatch([[method, params]]).then(function(r){ return r[0]; }); }
+function ethCall(to, data, extra){
+  var obj = { to: to, data: data };
+  if (extra) for (var k in extra) obj[k] = extra[k];
+  return ["eth_call", [obj, "latest"]];
+}
+function callOne(to, data, extra){
+  return rpcBatch([ethCall(to, data, extra)]).then(function(r){
+    if (r[0].error) throw new Error(r[0].error);
+    return r[0].result;
+  });
+}
+
+/* ---------- state ---------- */
+var state = {
+  launches: [], latestBlock: 0, account: null, walletChain: null,
+  current: null, side: "buy", quote: null, busy: false
+};
+var STATUS = ["Pending", "Trading", "Ready to migrate", "Migrated", "Pending"];
+function statusClass(s){ return s === 1 ? "trading" : s === 2 ? "ready" : s === 3 ? "migrated" : ""; }
+function avatarStyle(addr){
+  var h1 = parseInt(addr.slice(2, 6), 16) % 360, h2 = (h1 + 70) % 360;
+  return "background:linear-gradient(135deg,hsl(" + h1 + ",72%,52%),hsl(" + h2 + ",78%,42%))";
+}
+function priceWeth(l){
+  if (!l.sqrtPrice) return null;
+  var ratio = Number(l.sqrtPrice) / Math.pow(2, 64);
+  return ratio * ratio * Math.pow(10, l.decimals - 18);
+}
+function fmtPrice(p){
+  if (p === null || !isFinite(p) || p === 0) return "—";
+  if (p >= 0.001) return p.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  return p.toExponential(2);
+}
+function progressPct(l){
+  if (!l.migrationQuoteThreshold || l.migrationQuoteThreshold === 0n) return 0;
+  var pct = Number(l.quoteReserve * 10000n / l.migrationQuoteThreshold) / 100;
+  return Math.min(100, pct);
+}
+
+/* ---------- discover feed ---------- */
+function loadFeed(){
+  var feed = document.getElementById("feed");
+  var note = document.getElementById("feedNote");
+  feed.innerHTML = '<div class="loading"><div class="spinner" aria-hidden="true"></div>Loading launches from GIWA Sepolia…</div>';
+  note.textContent = "Reading the Ammora LaunchFactory on GIWA Sepolia…";
+  return rpcBatch([
+    ["eth_blockNumber", []],
+    ethCall(REGISTRY, selector("nextConfigId()")),
+    ethCall(REGISTRY, selector("get(uint256)") + word(DEFAULT_CONFIG_ID))
+  ]).then(function(head){
+    if (head[0].error) throw new Error(head[0].error);
+    state.latestBlock = parseInt(head[0].result, 16);
+    document.getElementById("statBlock").textContent = state.latestBlock.toLocaleString("en-US");
+    if (!head[1].error) document.getElementById("statConfigs").textContent = String(Number(wordBig(wordsOf(head[1].result)[0])) - 1);
+    if (!head[2].error){
+      var cfg = wordsOf(head[2].result);
+      document.getElementById("policyFee").textContent = fmtWeth(wordBig(cfg[2])) + " ETH";
+      state.configFee = wordBig(cfg[2]);
+    }
+    /* scan LaunchCreated events, ~80k blocks back in 9,999-block chunks
+       (the public RPC caps eth_getLogs at a 10,000-block range) */
+    var calls = [], CHUNK = 9999, CHUNKS = 8;
+    for (var i = 0; i < CHUNKS; i++){
+      var to = state.latestBlock - i * CHUNK, from = Math.max(0, to - CHUNK + 1);
+      calls.push(["eth_getLogs", [{ address: FACTORY, topics: [TOPIC_LAUNCH_CREATED], fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]]);
+    }
+    return rpcBatch(calls);
+  }).then(function(chunks){
+    var seen = {}, logs = [];
+    chunks.forEach(function(c){
+      if (c.error || !Array.isArray(c.result)) return;
+      c.result.forEach(function(log){
+        var token = "0x" + log.topics[1].slice(26);
+        if (seen[token]) return; seen[token] = true;
+        var dataWords = wordsOf(log.data);
+        logs.push({
+          token: token,
+          curve: "0x" + log.topics[2].slice(26),
+          creator: "0x" + log.topics[3].slice(26),
+          configId: Number(wordBig(dataWords[0])),
+          metadataURI: decString("0x" + log.data.slice(2 + 64 * 3)),
+          block: parseInt(log.blockNumber, 16),
+          tx: log.transactionHash
+        });
+      });
+    });
+    logs.sort(function(a, b){ return b.block - a.block; });
+    logs = logs.slice(0, 60);
+    if (!logs.length) throw new Error("No launches found in the scanned block range.");
+    /* enrich: token metadata + curve state, batched */
+    var calls = [];
+    logs.forEach(function(l){
+      calls.push(ethCall(l.token, selector("name()")));
+      calls.push(ethCall(l.token, selector("symbol()")));
+      calls.push(ethCall(l.token, selector("decimals()")));
+      calls.push(ethCall(l.curve, selector("status()")));
+      calls.push(ethCall(l.curve, selector("quoteReserve()")));
+      calls.push(ethCall(l.curve, selector("baseReserve()")));
+      calls.push(ethCall(l.curve, selector("migrationQuoteThreshold()")));
+      calls.push(ethCall(l.curve, selector("currentFeeBps()")));
+      calls.push(ethCall(l.curve, selector("sqrtPrice()")));
+      calls.push(ethCall(l.curve, selector("canonicalPool()")));
+    });
+    var batches = [];
+    for (var i = 0; i < calls.length; i += 100) batches.push(rpcBatch(calls.slice(i, i + 100)));
+    return Promise.all(batches).then(function(parts){
+      var res = [].concat.apply([], parts);
+      logs.forEach(function(l, idx){
+        var r = res.slice(idx * 10, idx * 10 + 10);
+        l.name = r[0].error ? "Unknown token" : (decString(r[0].result) || "Unknown token");
+        l.symbol = r[1].error ? "?" : (decString(r[1].result) || "?");
+        l.decimals = r[2].error ? 9 : Number(wordBig(wordsOf(r[2].result)[0]));
+        l.status = r[3].error ? 0 : Number(wordBig(wordsOf(r[3].result)[0]));
+        l.quoteReserve = r[4].error ? 0n : wordBig(wordsOf(r[4].result)[0]);
+        l.baseReserve = r[5].error ? 0n : wordBig(wordsOf(r[5].result)[0]);
+        l.migrationQuoteThreshold = r[6].error ? 0n : wordBig(wordsOf(r[6].result)[0]);
+        l.feeBps = r[7].error ? 0 : Number(wordBig(wordsOf(r[7].result)[0]));
+        l.sqrtPrice = r[8].error ? 0n : wordBig(wordsOf(r[8].result)[0]);
+        l.canonicalPool = r[9].error ? null : wordAddr(wordsOf(r[9].result)[0]);
+      });
+      state.launches = logs;
+      document.getElementById("statLaunches").textContent = String(logs.length);
+      note.textContent = logs.length + " most recent launches · block " + state.latestBlock.toLocaleString("en-US") + " · read live from the LaunchFactory";
+      renderFeed();
+    });
+  }).catch(function(err){
+    feed.innerHTML = '<div class="empty"><b>Could not load launches.</b><br/>' + esc(err.message || err) + '<br/><br/><button type="button" class="btn small" onclick="loadFeed()">Try again</button></div>';
+    note.textContent = "The GIWA Sepolia RPC did not answer. Your wallet and funds are unaffected.";
+  });
+}
+function renderFeed(){
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var sort = document.getElementById("sort").value;
+  var list = state.launches.filter(function(l){
+    return !q || l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) ||
+      l.token.toLowerCase().includes(q) || l.curve.toLowerCase().includes(q) || l.creator.toLowerCase().includes(q);
+  });
+  list = list.slice().sort(function(a, b){
+    if (sort === "progress") return progressPct(b) - progressPct(a) || b.block - a.block;
+    if (sort === "reserve") return a.quoteReserve === b.quoteReserve ? b.block - a.block : (b.quoteReserve > a.quoteReserve ? 1 : -1);
+    return b.block - a.block;
+  });
+  var feed = document.getElementById("feed");
+  if (!list.length){
+    feed.innerHTML = '<div class="empty">No launches match your search yet. <button type="button" class="btn small" data-goto="create">Launch the first one</button></div>';
+    bindGoto(feed); return;
+  }
+  feed.innerHTML = '<div class="grid">' + list.map(function(l){
+    var pct = progressPct(l);
+    return '<button type="button" class="card" data-token="' + esc(l.token) + '" aria-label="View ' + esc(l.name) + '">' +
+      '<span class="card-top"><span class="avatar" style="' + avatarStyle(l.token) + '">' + esc(l.symbol.slice(0, 2).toUpperCase()) + '</span>' +
+      '<span class="card-name"><span class="n">' + esc(l.name) + '</span><br/><span class="s">$' + esc(l.symbol) + ' · Config #' + l.configId + '</span></span>' +
+      '<span class="badge ' + statusClass(l.status) + '">' + esc(STATUS[l.status] || "Unknown") + '</span></span>' +
+      '<span class="kv">' +
+        '<span><span class="k">Price</span><div class="v mono">' + fmtPrice(priceWeth(l)) + ' WETH</div></span>' +
+        '<span><span class="k">In curve</span><div class="v mono">' + fmtWeth(l.quoteReserve) + ' WETH</div></span>' +
+      '</span>' +
+      '<span><span class="progress-label"><span>Graduation</span><span>' + pct.toFixed(pct < 1 && pct > 0 ? 2 : 1) + '% of ' + fmtWeth(l.migrationQuoteThreshold) + ' WETH</span></span>' +
+      '<span class="progress" style="display:block;margin-top:5px"><i style="width:' + Math.max(pct, 0.6) + '%"></i></span></span>' +
+      '<span class="card-foot"><span>by ' + shortAddr(l.creator) + ' · ' + agoBlocks(l.block, state.latestBlock) + '</span><span class="trade">Trade →</span></span>' +
+    '</button>';
+  }).join("") + '</div>';
+  feed.querySelectorAll("[data-token]").forEach(function(el){
+    el.addEventListener("click", function(){ openDetail(el.getAttribute("data-token")); });
+  });
+}
+
+/* ---------- navigation ---------- */
+function show(view){
+  ["discover", "detail", "create", "how"].forEach(function(v){
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+  });
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    if (b.getAttribute("data-nav") === view) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo({ top: 0 });
+}
+function bindGoto(root){
+  (root || document).querySelectorAll("[data-goto]").forEach(function(el){
+    el.addEventListener("click", function(){ show(el.getAttribute("data-goto")); });
+  });
+}
+document.querySelectorAll("[data-nav]").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-nav")); });
+});
+bindGoto(document);
+document.getElementById("brandHome").addEventListener("click", function(e){ e.preventDefault(); show("discover"); });
+document.getElementById("backBtn").addEventListener("click", function(){ show("discover"); });
+document.getElementById("refreshBtn").addEventListener("click", loadFeed);
+document.getElementById("search").addEventListener("input", renderFeed);
+document.getElementById("sort").addEventListener("change", renderFeed);
+
+/* ---------- token detail + trade panel ---------- */
+function openDetail(token){
+  var l = state.launches.find(function(x){ return x.token.toLowerCase() === token.toLowerCase(); });
+  if (!l) return;
+  state.current = l; state.side = "buy"; state.quote = null;
+  var pct = progressPct(l);
+  var meta = l.metadataURI && /^https:\/\//.test(l.metadataURI)
+    ? '<a href="' + esc(l.metadataURI) + '" target="_blank" rel="noopener">' + esc(l.metadataURI.slice(0, 52)) + (l.metadataURI.length > 52 ? "…" : "") + ' ↗</a>'
+    : esc(l.metadataURI ? l.metadataURI.slice(0, 64) : "—");
+  var poolRow = l.canonicalPool && !/^0x0+$/.test(l.canonicalPool)
+    ? '<div class="row"><span class="k">Graduated pool</span><span class="v mono"><a href="' + EXPLORER + '/address/' + esc(l.canonicalPool) + '" target="_blank" rel="noopener">' + shortAddr(l.canonicalPool) + ' ↗</a></span></div>' : "";
+  document.getElementById("detailBody").innerHTML =
+  '<div class="detail-grid"><div class="panel">' +
+    '<div class="detail-head"><span class="avatar" style="' + avatarStyle(l.token) + '">' + esc(l.symbol.slice(0, 2).toUpperCase()) + '</span>' +
+    '<div><h2>' + esc(l.name) + '</h2><div style="color:var(--muted);font-weight:700">$' + esc(l.symbol) + ' · Config #' + l.configId + '</div></div>' +
+    '<span class="badge ' + statusClass(l.status) + '" style="margin-left:auto">' + esc(STATUS[l.status] || "Unknown") + '</span></div>' +
+    '<div style="margin-bottom:6px"><span class="progress-label"><span>Graduation progress</span><span>' + pct.toFixed(pct < 1 && pct > 0 ? 2 : 1) + '%</span></span>' +
+    '<span class="progress" style="display:block;margin-top:6px"><i style="width:' + Math.max(pct, 0.6) + '%"></i></span></div>' +
+    '<div class="rows">' +
+      '<div class="row"><span class="k">Price</span><span class="v mono">' + fmtPrice(priceWeth(l)) + ' WETH</span></div>' +
+      '<div class="row"><span class="k">WETH in curve</span><span class="v mono">' + fmtWeth(l.quoteReserve) + ' / ' + fmtWeth(l.migrationQuoteThreshold) + ' WETH</span></div>' +
+      '<div class="row"><span class="k">Tokens in curve</span><span class="v mono">' + formatUnits(l.baseReserve, l.decimals, 2) + ' ' + esc(l.symbol) + '</span></div>' +
+      '<div class="row"><span class="k">Trade fee</span><span class="v">' + (l.feeBps / 100) + '%</span></div>' +
+      '<div class="row"><span class="k">Creator</span><span class="v mono"><a href="' + EXPLORER + '/address/' + esc(l.creator) + '" target="_blank" rel="noopener">' + shortAddr(l.creator) + ' ↗</a></span></div>' +
+      '<div class="row"><span class="k">Token</span><span class="v mono"><a href="' + EXPLORER + '/address/' + esc(l.token) + '" target="_blank" rel="noopener">' + esc(l.token) + ' ↗</a></span></div>' +
+      '<div class="row"><span class="k">Bonding curve</span><span class="v mono"><a href="' + EXPLORER + '/address/' + esc(l.curve) + '" target="_blank" rel="noopener">' + esc(l.curve) + ' ↗</a></span></div>' +
+      poolRow +
+      '<div class="row"><span class="k">Launched</span><span class="v">block ' + l.block.toLocaleString("en-US") + ' · ' + agoBlocks(l.block, state.latestBlock) + ' · <a href="' + EXPLORER + '/tx/' + esc(l.tx) + '" target="_blank" rel="noopener">tx ↗</a></span></div>' +
+      '<div class="row"><span class="k">Metadata URI</span><span class="v">' + meta + '</span></div>' +
+    '</div></div>' +
+  '<div class="panel" id="tradePanel"></div></div>';
+  renderTrade();
+  show("detail");
+}
+function renderTrade(){
+  var l = state.current, panel = document.getElementById("tradePanel");
+  if (!l || !panel) return;
+  if (l.status === 3){
+    panel.innerHTML = '<h3>Graduated 🎓</h3><p style="color:var(--muted);line-height:1.65;margin:0">This token reached its target and migrated to a permanent Ammora liquidity pool. Curve trading is closed; trade it in the pool instead.</p>' +
+      (l.canonicalPool ? '<p style="margin:14px 0 0"><a class="btn" href="' + EXPLORER + '/address/' + esc(l.canonicalPool) + '" target="_blank" rel="noopener">View pool on explorer ↗</a></p>' : "");
+    return;
+  }
+  if (l.status === 2){
+    panel.innerHTML = '<h3>Ready to migrate</h3><p style="color:var(--muted);line-height:1.65;margin:0 0 14px">The curve hit its WETH target. Anyone can trigger migration to create the permanent liquidity pool.</p>' +
+      '<button type="button" class="btn primary big" id="migrateBtn">' + (state.account ? "Migrate to pool" : "Connect wallet to migrate") + '</button>' +
+      '<div class="status-line" id="tradeStatus" role="status"></div>';
+    document.getElementById("migrateBtn").addEventListener("click", doMigrate);
+    return;
+  }
+  if (l.status !== 1){
+    panel.innerHTML = '<h3>Not trading yet</h3><p style="color:var(--muted);line-height:1.65;margin:0">This curve is still pending activation. Check back in a few blocks.</p>';
+    return;
+  }
+  var buy = state.side === "buy";
+  panel.innerHTML =
+    '<div class="tabs" role="tablist">' +
+      '<button type="button" role="tab" class="buy" data-side="buy" aria-selected="' + buy + '">Buy</button>' +
+      '<button type="button" role="tab" class="sell" data-side="sell" aria-selected="' + (!buy) + '">Sell</button></div>' +
+    '<label class="f" for="amtInput">You pay</label>' +
+    '<div class="amount"><input id="amtInput" inputmode="decimal" placeholder="0.0" autocomplete="off" aria-label="Amount" /><span class="unit">' + (buy ? "WETH" : esc(l.symbol)) + '</span></div>' +
+    '<div class="quick">' + (buy
+      ? '<button type="button" data-amt="0.0001">0.0001</button><button type="button" data-amt="0.001">0.001</button><button type="button" data-amt="0.01">0.01</button>'
+      : '<button type="button" data-pct="25">25%</button><button type="button" data-pct="50">50%</button><button type="button" data-pct="100">Max</button>') +
+    '</div>' +
+    '<div class="status-line" id="balanceLine" style="margin:2px 0 0"></div>' +
+    '<div class="quote-box" id="quoteBox"><div class="row"><span class="k">You receive</span><span class="v">Enter an amount</span></div></div>' +
+    '<div class="slip"><label for="slipInput">Max slippage</label><input id="slipInput" inputmode="decimal" value="1" aria-label="Slippage percent" /><span>%</span></div>' +
+    '<button type="button" class="btn primary big" id="tradeBtn">' + (state.account ? (buy ? "Buy $" + esc(l.symbol) : "Sell $" + esc(l.symbol)) : "Connect wallet to trade") + '</button>' +
+    '<div class="status-line" id="tradeStatus" role="status">' + (buy ? "Paying with test ETH? It is wrapped to WETH automatically in the same flow." : "") + '</div>';
+  panel.querySelectorAll("[data-side]").forEach(function(b){
+    b.addEventListener("click", function(){ state.side = b.getAttribute("data-side"); state.quote = null; renderTrade(); });
+  });
+  var input = document.getElementById("amtInput"), timer = null;
+  input.addEventListener("input", function(){
+    clearTimeout(timer); timer = setTimeout(updateQuote, 350);
+  });
+  panel.querySelectorAll("[data-amt]").forEach(function(b){
+    b.addEventListener("click", function(){ input.value = b.getAttribute("data-amt"); updateQuote(); });
+  });
+  panel.querySelectorAll("[data-pct]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (!state.tokenBalance) { setTradeStatus("Connect your wallet first to see your balance.", "err"); return; }
+      var part = state.tokenBalance * BigInt(b.getAttribute("data-pct")) / 100n;
+      input.value = formatUnits(part, l.decimals, l.decimals).replace(/,/g, "");
+      updateQuote();
+    });
+  });
+  document.getElementById("tradeBtn").addEventListener("click", doTrade);
+  refreshBalances();
+}
+function setTradeStatus(msg, cls){
+  var el = document.getElementById("tradeStatus");
+  if (el){ el.innerHTML = msg; el.className = "status-line" + (cls ? " " + cls : ""); }
+}
+function inputAmountRaw(){
+  var l = state.current, input = document.getElementById("amtInput");
+  if (!l || !input) return null;
+  return parseUnits(input.value, state.side === "buy" ? 18 : l.decimals);
+}
+function updateQuote(){
+  var l = state.current, box = document.getElementById("quoteBox");
+  if (!l || !box) return Promise.resolve(null);
+  var raw = inputAmountRaw();
+  if (!raw || raw === 0n){
+    state.quote = null;
+    box.innerHTML = '<div class="row"><span class="k">You receive</span><span class="v">Enter an amount</span></div>';
+    return Promise.resolve(null);
+  }
+  box.innerHTML = '<div class="row"><span class="k">You receive</span><span class="v">Quoting curve…</span></div>';
+  var baseForQuote = state.side === "sell";
+  return callOne(l.curve, selector("quoteExactInput(uint256,bool)") + word(raw) + word(baseForQuote ? 1 : 0))
+    .then(function(res){
+      var ws = wordsOf(res);
+      var q = { amountIn: wordBig(ws[0]), amountOut: wordBig(ws[1]), amountLeft: wordBig(ws[2]), fee: wordBig(ws[4]), raw: raw, side: state.side };
+      state.quote = q;
+      var outDec = state.side === "buy" ? l.decimals : 18;
+      var outSym = state.side === "buy" ? l.symbol : "WETH";
+      var feeDec = state.side === "buy" ? 18 : l.decimals;
+      var feeSym = state.side === "buy" ? "WETH" : l.symbol;
+      box.innerHTML =
+        '<div class="row"><span class="k">You receive ≈</span><span class="v mono">' + formatUnits(q.amountOut, outDec, 6) + ' ' + esc(outSym) + '</span></div>' +
+        '<div class="row"><span class="k">Curve fee</span><span class="v mono">' + formatUnits(q.fee, feeDec, 8) + ' ' + esc(feeSym) + '</span></div>' +
+        (q.amountLeft > 0n ? '<div class="row"><span class="k">Unfilled (stays in wallet)</span><span class="v mono">' + formatUnits(q.amountLeft, feeDec, 8) + ' ' + esc(feeSym) + '</span></div>' : "") +
+        '<div class="row"><span class="k">Quote source</span><span class="v">curve quoteExactInput</span></div>';
+      return q;
+    })
+    .catch(function(err){
+      state.quote = null;
+      box.innerHTML = '<div class="row"><span class="k">Quote failed</span><span class="v">' + esc(err.message || err) + '</span></div>';
+      return null;
+    });
+}
+
+/* ---------- wallet ---------- */
+function hasWallet(){ return typeof window.ethereum !== "undefined"; }
+function walletError(err){
+  if (err && err.code === 4001) return "Request rejected in your wallet.";
+  return (err && err.message) ? err.message : String(err);
+}
+function connectWallet(){
+  if (!hasWallet()){
+    alertWalletHelp();
+    return Promise.reject(new Error("No wallet found"));
+  }
+  return window.ethereum.request({ method: "eth_requestAccounts" })
+    .then(function(accounts){
+      state.account = accounts[0];
+      return ensureChain();
+    })
+    .then(function(){ onWalletChanged(); return state.account; });
+}
+function alertWalletHelp(){
+  var msg = "No browser wallet found. Install MetaMask (or another EVM wallet), add GIWA Sepolia (chain 91342), and get free test ETH from faucet.giwa.io — then reconnect. Browsing launches works without a wallet.";
+  setTradeStatus(esc(msg), "err");
+  var cs = document.getElementById("createStatus");
+  if (cs){ cs.textContent = msg; cs.className = "status-line err"; }
+  document.getElementById("connectBtn").textContent = "No wallet found";
+  setTimeout(updateConnectBtn, 2600);
+}
+function ensureChain(){
+  return window.ethereum.request({ method: "eth_chainId" }).then(function(chainId){
+    state.walletChain = chainId;
+    if (chainId === CHAIN_HEX) return true;
+    return window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] })
+      .catch(function(err){
+        if (err && err.code === 4902){
+          return window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+            chainId: CHAIN_HEX, chainName: "GIWA Sepolia",
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER]
+          }]});
+        }
+        throw err;
+      })
+      .then(function(){ state.walletChain = CHAIN_HEX; return true; });
+  });
+}
+function updateConnectBtn(){
+  var btn = document.getElementById("connectBtn");
+  btn.textContent = state.account ? shortAddr(state.account) : "Connect wallet";
+  var cb = document.getElementById("createBtn");
+  if (cb && !state.busy) cb.textContent = state.account ? "Launch token on GIWA Sepolia" : "Connect wallet to launch";
+}
+function onWalletChanged(){
+  updateConnectBtn();
+  if (state.current) renderTrade();
+  refreshBalances();
+}
+document.getElementById("connectBtn").addEventListener("click", function(){
+  if (state.account){ ensureChain().then(onWalletChanged).catch(function(e){ setTradeStatus(esc(walletError(e)), "err"); }); return; }
+  connectWallet().catch(function(e){ if (hasWallet()) setTradeStatus(esc(walletError(e)), "err"); });
+});
+if (hasWallet() && window.ethereum.on){
+  window.ethereum.on("accountsChanged", function(accounts){
+    state.account = accounts && accounts[0] ? accounts[0] : null;
+    onWalletChanged();
+  });
+  window.ethereum.on("chainChanged", function(chainId){
+    state.walletChain = chainId; onWalletChanged();
+  });
+  window.ethereum.request({ method: "eth_accounts" }).then(function(accounts){
+    if (accounts && accounts[0]){ state.account = accounts[0]; onWalletChanged(); }
+  }).catch(function(){});
+}
+function refreshBalances(){
+  var l = state.current, line = document.getElementById("balanceLine");
+  if (!state.account || !l){ if (line) line.textContent = state.account ? "" : "Connect a wallet to see balances and trade."; return; }
+  rpcBatch([
+    ["eth_getBalance", [state.account, "latest"]],
+    ethCall(WETH, selector("balanceOf(address)") + addrWord(state.account)),
+    ethCall(l.token, selector("balanceOf(address)") + addrWord(state.account))
+  ]).then(function(r){
+    state.ethBalance = r[0].error ? 0n : BigInt(r[0].result);
+    state.wethBalance = r[1].error ? 0n : wordBig(wordsOf(r[1].result)[0]);
+    state.tokenBalance = r[2].error ? 0n : wordBig(wordsOf(r[2].result)[0]);
+    var el = document.getElementById("balanceLine");
+    if (el) el.textContent = "Balance: " + fmtWeth(state.ethBalance) + " ETH · " + fmtWeth(state.wethBalance) + " WETH · " +
+      formatUnits(state.tokenBalance, l.decimals, 2) + " " + l.symbol;
+  }).catch(function(){});
+}
+
+/* ---------- transactions ---------- */
+function sendTx(to, data, value){
+  return window.ethereum.request({ method: "eth_sendTransaction", params: [{
+    from: state.account, to: to, data: data, value: "0x" + BigInt(value || 0n).toString(16)
+  }]});
+}
+function waitReceipt(hash, tries){
+  tries = tries || 0;
+  return rpc("eth_getTransactionReceipt", [hash]).then(function(r){
+    if (r.result) return r.result;
+    if (tries > 90) throw new Error("Transaction not confirmed yet — check the explorer: " + hash);
+    return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return waitReceipt(hash, tries + 1); });
+  });
+}
+function txLink(hash){ return '<a href="' + EXPLORER + '/tx/' + hash + '" target="_blank" rel="noopener">' + hash.slice(0, 10) + '… ↗</a>'; }
+function approveIfNeeded(token, spender, amount, label){
+  return callOne(token, selector("allowance(address,address)") + addrWord(state.account) + addrWord(spender))
+    .then(function(res){
+      var allowance = wordBig(wordsOf(res)[0]);
+      if (allowance >= amount) return null;
+      setTradeStatus("Approving exact amount of " + esc(label) + " for the curve — confirm in your wallet…");
+      return sendTx(token, selector("approve(address,uint256)") + addrWord(spender) + word(amount), 0n)
+        .then(function(hash){ setTradeStatus("Approval sent: " + txLink(hash) + " — waiting…"); return waitReceipt(hash); })
+        .then(function(rc){ if (rc.status !== "0x1") throw new Error("Approval transaction failed."); });
+    });
+}
+function doTrade(){
+  var l = state.current;
+  if (!l || state.busy) return;
+  if (!state.account){
+    connectWallet().catch(function(e){ if (hasWallet()) setTradeStatus(esc(walletError(e)), "err"); });
+    return;
+  }
+  var raw = inputAmountRaw();
+  if (!raw || raw === 0n){ setTradeStatus("Enter an amount first.", "err"); return; }
+  var slip = parseFloat(document.getElementById("slipInput").value);
+  if (!(slip >= 0 && slip <= 50)){ setTradeStatus("Slippage must be between 0% and 50%.", "err"); return; }
+  state.busy = true;
+  var btn = document.getElementById("tradeBtn"); btn.disabled = true;
+  var buy = state.side === "buy";
+  ensureChain()
+    .then(function(){ return updateQuote(); }) /* fresh quote right before signing */
+    .then(function(q){
+      if (!q || q.amountOut === 0n) throw new Error("Quote returned zero — try a different amount.");
+      var minOut = q.amountOut * BigInt(Math.round((100 - slip) * 100)) / 10000n;
+      var deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+      var swapData = selector("swapExactInput(uint256,uint256,bool,bool,address,uint256)") +
+        word(raw) + word(minOut) + word(buy ? 0 : 1) + word(1) + addrWord(state.account) + word(deadline);
+      var prep;
+      if (buy){
+        prep = callOne(WETH, selector("balanceOf(address)") + addrWord(state.account)).then(function(res){
+          var wethBal = wordBig(wordsOf(res)[0]);
+          if (wethBal >= raw) return null;
+          var need = raw - wethBal;
+          setTradeStatus("Wrapping " + fmtWeth(need) + " test ETH to WETH — confirm in your wallet…");
+          return sendTx(WETH, selector("deposit()"), need)
+            .then(function(hash){ setTradeStatus("Wrap sent: " + txLink(hash) + " — waiting…"); return waitReceipt(hash); })
+            .then(function(rc){ if (rc.status !== "0x1") throw new Error("WETH wrap failed."); });
+        }).then(function(){ return approveIfNeeded(WETH, l.curve, raw, "WETH"); });
+      } else {
+        prep = approveIfNeeded(l.token, l.curve, raw, l.symbol);
+      }
+      return prep.then(function(){
+        setTradeStatus((buy ? "Buying" : "Selling") + " — confirm the swap in your wallet…");
+        return sendTx(l.curve, swapData, 0n);
+      });
+    })
+    .then(function(hash){
+      setTradeStatus("Swap sent: " + txLink(hash) + " — waiting for confirmation…");
+      return waitReceipt(hash).then(function(rc){ return { hash: hash, rc: rc }; });
+    })
+    .then(function(out){
+      if (out.rc.status !== "0x1") throw new Error("Swap reverted on-chain. Tx: " + out.hash);
+      setTradeStatus((buy ? "Bought" : "Sold") + " successfully. Tx: " + txLink(out.hash), "ok");
+      return loadFeed().then(function(){
+        var fresh = state.launches.find(function(x){ return x.token === l.token; });
+        if (fresh){ state.current = fresh; }
+        refreshBalances();
+      });
+    })
+    .catch(function(err){ setTradeStatus(esc(walletError(err)), "err"); })
+    .then(function(){ state.busy = false; var b = document.getElementById("tradeBtn"); if (b) b.disabled = false; });
+}
+function doMigrate(){
+  var l = state.current;
+  if (!l || state.busy) return;
+  if (!state.account){ connectWallet().catch(function(e){ if (hasWallet()) setTradeStatus(esc(walletError(e)), "err"); }); return; }
+  state.busy = true;
+  ensureChain()
+    .then(function(){ setTradeStatus("Migrating to the liquidity pool — confirm in your wallet…"); return sendTx(l.curve, selector("migrate()"), 0n); })
+    .then(function(hash){ setTradeStatus("Migration sent: " + txLink(hash) + " — waiting…"); return waitReceipt(hash).then(function(rc){ return { hash: hash, rc: rc }; }); })
+    .then(function(out){
+      if (out.rc.status !== "0x1") throw new Error("Migration reverted. Tx: " + out.hash);
+      setTradeStatus("Migrated. Tx: " + txLink(out.hash), "ok");
+      return loadFeed().then(function(){
+        var fresh = state.launches.find(function(x){ return x.token === l.token; });
+        if (fresh) openDetail(fresh.token);
+      });
+    })
+    .catch(function(err){ setTradeStatus(esc(walletError(err)), "err"); })
+    .then(function(){ state.busy = false; });
+}
+
+/* ---------- create ---------- */
+function syncPreview(){
+  var name = document.getElementById("fName").value.trim();
+  var sym = document.getElementById("fSymbol").value.trim().toUpperCase();
+  document.getElementById("pvName").textContent = name || "Your token name";
+  document.getElementById("pvSymbol").textContent = "$" + (sym || "SYMBOL") + " · Config #10";
+  document.getElementById("pvAvatar").textContent = (sym || "?").slice(0, 2);
+}
+["fName", "fSymbol"].forEach(function(id){ document.getElementById(id).addEventListener("input", syncPreview); });
+document.getElementById("createForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var status = document.getElementById("createStatus");
+  function fail(msg){ status.textContent = msg; status.className = "status-line err"; }
+  var name = document.getElementById("fName").value.trim();
+  var sym = document.getElementById("fSymbol").value.trim().toUpperCase();
+  var uri = document.getElementById("fUri").value.trim();
+  if (!name) return fail("Give your token a name.");
+  if (!/^[A-Z0-9]{1,12}$/.test(sym)) return fail("Symbol must be 1–12 letters or numbers.");
+  if (uri && !/^(https:\/\/|ipfs:\/\/|ar:\/\/)/.test(uri)) return fail("Metadata URI should start with https://, ipfs:// or ar:// — or leave it empty.");
+  if (!state.account){
+    connectWallet().then(function(){
+      status.textContent = "Wallet connected. Review the policy, then press Launch.";
+      status.className = "status-line ok";
+    }).catch(function(err){ if (hasWallet()) fail(walletError(err)); });
+    return;
+  }
+  if (state.busy) return;
+  state.busy = true;
+  var btn = document.getElementById("createBtn"); btn.disabled = true; btn.textContent = "Launching…";
+  status.className = "status-line"; status.textContent = "Checking Config #10 and preparing the transaction…";
+  ensureChain()
+    .then(function(){
+      return rpcBatch([
+        ethCall(REGISTRY, selector("enabled(uint256)") + word(DEFAULT_CONFIG_ID)),
+        ethCall(REGISTRY, selector("get(uint256)") + word(DEFAULT_CONFIG_ID))
+      ]);
+    })
+    .then(function(r){
+      if (r[0].error || wordBig(wordsOf(r[0].result)[0]) !== 1n) throw new Error("Config #10 is not enabled right now — launch paused.");
+      var fee = r[1].error ? 0n : wordBig(wordsOf(r[1].result)[2]);
+      var parts = [encString(name), encString(sym), encString(uri)], head = "", off = 4 * 32;
+      parts.forEach(function(p){ head += word(off); off += p.length / 2; });
+      head += word(DEFAULT_CONFIG_ID);
+      var data = selector("createLaunch(string,string,string,uint256)") + head + parts.join("");
+      /* simulate first so the wallet prompt only appears for a valid launch */
+      return callOne(FACTORY, data, { from: state.account, value: "0x" + fee.toString(16) })
+        .then(function(){
+          status.textContent = "Simulation passed. Confirm the launch in your wallet…";
+          return sendTx(FACTORY, data, fee);
+        });
+    })
+    .then(function(hash){
+      status.innerHTML = "Launch sent: " + txLink(hash) + " — waiting for confirmation…";
+      return waitReceipt(hash).then(function(rc){ return { hash: hash, rc: rc }; });
+    })
+    .then(function(out){
+      if (out.rc.status !== "0x1") throw new Error("Launch reverted on-chain. Tx: " + out.hash);
+      var log = (out.rc.logs || []).find(function(x){
+        return x.address.toLowerCase() === FACTORY.toLowerCase() && x.topics[0] === TOPIC_LAUNCH_CREATED;
+      });
+      var token = log ? "0x" + log.topics[1].slice(26) : null;
+      var curve = log ? "0x" + log.topics[2].slice(26) : null;
+      status.className = "status-line ok";
+      status.innerHTML = "🎉 " + esc(name) + " ($" + esc(sym) + ") is live!" +
+        (token ? '<br/>Token: <a href="' + EXPLORER + '/address/' + token + '" target="_blank" rel="noopener">' + token + ' ↗</a>' : "") +
+        (curve ? '<br/>Curve: <a href="' + EXPLORER + '/address/' + curve + '" target="_blank" rel="noopener">' + curve + ' ↗</a>' : "") +
+        '<br/>Tx: ' + txLink(out.hash) + '<br/>Refreshing the feed — your token will appear at the top of Discover.';
+      return loadFeed().then(function(){
+        if (token && state.launches.some(function(x){ return x.token.toLowerCase() === token.toLowerCase(); })){
+          status.innerHTML += ' <button type="button" class="btn small" id="gotoNew">Trade it now →</button>';
+          document.getElementById("gotoNew").addEventListener("click", function(){ openDetail(token); });
+        }
+      });
+    })
+    .catch(function(err){ fail(walletError(err)); })
+    .then(function(){
+      state.busy = false; btn.disabled = false; updateConnectBtn();
+    });
+});
+
+/* ---------- init ---------- */
+updateConnectBtn();
+loadFeed();
+</script>
+</body>
+</html>
